@@ -1,0 +1,20 @@
+{
+  "name": "ego-os",
+  "version": "1.0.0",
+  "description": "EgoOS - Privacy-first, dopamine-driven adaptive personal growth OS (BYOK + Local-first PWA)",
+  "type": "module",
+  "scripts": {
+    "start": "node server.mjs",
+    "test": "node --test tests/*.test.js"
+  },
+  "keywords": [
+    "personal-growth",
+    "fsrs",
+    "privacy-first",
+    "local-first",
+    "pwa",
+    "llm",
+    "spaced-repetition"
+  ],
+  "license": "MIT"
+}

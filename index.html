@@ -1,0 +1,425 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>EgoOS - 隐私优先的多巴胺个人成长系统</title>
+  <link rel="manifest" href="./manifest.json">
+  <meta name="theme-color" content="#FFE600">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;700;800&family=Noto+Sans+SC:wght@500;700;900&display=swap');
+    body {
+      font-family: 'Plus Jakarta Sans', 'Noto Sans SC', sans-serif;
+      background-color: #FAFAFB;
+    }
+    .neo-box {
+      border: 2px solid #0F172A;
+      box-shadow: 4px 4px 0px #0F172A;
+      transition: all 0.15s ease-in-out;
+    }
+    .neo-box:hover {
+      transform: translate(-1px, -1px);
+      box-shadow: 6px 6px 0px #0F172A;
+    }
+    .neo-box-static {
+      border: 2px solid #0F172A;
+      box-shadow: 4px 4px 0px #0F172A;
+    }
+    .neo-btn {
+      border: 2px solid #0F172A;
+      box-shadow: 3px 3px 0px #0F172A;
+      transition: all 0.1s ease;
+    }
+    .neo-btn:active {
+      transform: translate(2px, 2px);
+      box-shadow: 1px 1px 0px #0F172A;
+    }
+    .tab-btn-active {
+      background-color: #FFE600 !important;
+      color: #0F172A !important;
+      font-weight: 800 !important;
+      box-shadow: 3px 3px 0px #0F172A !important;
+    }
+  </style>
+</head>
+<body class="text-slate-900 min-h-screen flex flex-col selection:bg-pink-400 selection:text-white">
+
+  <!-- TOP HEADER -->
+  <header class="bg-white border-b-2 border-slate-900 sticky top-0 z-30">
+    <div class="max-w-6xl mx-auto px-4 h-16 flex items-center justify-between">
+      <div class="flex items-center gap-2.5">
+        <div class="w-10 h-10 rounded-xl bg-[#FFE600] border-2 border-slate-900 flex items-center justify-center font-black text-xl shadow-[2px_2px_0px_#0F172A]">
+          ⚡
+        </div>
+        <div class="flex items-center gap-2">
+          <span class="text-xl font-black tracking-tight">EgoOS</span>
+          <span id="modeBadge" class="bg-[#FF2E93] text-white text-[11px] font-black px-2 py-0.5 rounded-full border border-slate-900">演示模式</span>
+        </div>
+      </div>
+
+      <!-- Quick Metrics & Settings -->
+      <div class="flex items-center gap-2.5 text-xs font-bold">
+        <div class="hidden sm:flex items-center gap-1.5 bg-[#FFF066] px-3 py-1.5 rounded-xl border-2 border-slate-900 shadow-[2px_2px_0px_#0F172A]">
+          🔥 弹性连胜 <span id="streakCount" class="font-black text-slate-900">0</span> 天
+        </div>
+        <div class="hidden md:flex items-center gap-1.5 bg-[#00D2FF] px-3 py-1.5 rounded-xl border-2 border-slate-900 shadow-[2px_2px_0px_#0F172A]">
+          🛡️ 本地 IndexedDB
+        </div>
+        <button id="openSettingsBtn" class="neo-btn bg-white px-3 py-1.5 rounded-xl text-xs font-black flex items-center gap-1.5">
+          ⚙️ 模型与隐私设置
+        </button>
+      </div>
+    </div>
+
+    <!-- Navigation Tabs -->
+    <div class="max-w-6xl mx-auto px-4 flex gap-2 overflow-x-auto py-2 border-t-2 border-slate-900/10">
+      <button data-tab="dashboard" class="nav-tab neo-btn tab-btn-active px-3.5 py-1.5 rounded-xl text-xs font-bold bg-white flex items-center gap-1.5 whitespace-nowrap">
+        🌈 状态总览
+      </button>
+      <button data-tab="journal" class="nav-tab neo-btn px-3.5 py-1.5 rounded-xl text-xs font-bold bg-white flex items-center gap-1.5 whitespace-nowrap">
+        📝 隐私脱敏日记
+      </button>
+      <button data-tab="skills" class="nav-tab neo-btn px-3.5 py-1.5 rounded-xl text-xs font-bold bg-white flex items-center gap-1.5 whitespace-nowrap">
+        🧩 3分钟微技能 <span id="dueBadge" class="ml-1 bg-[#FF2E93] text-white px-1.5 py-0.2 rounded-full text-[10px]">0</span>
+      </button>
+      <button data-tab="health" class="nav-tab neo-btn px-3.5 py-1.5 rounded-xl text-xs font-bold bg-white flex items-center gap-1.5 whitespace-nowrap">
+        🥑 饮食与精力
+      </button>
+      <button data-tab="news" class="nav-tab neo-btn px-3.5 py-1.5 rounded-xl text-xs font-bold bg-white flex items-center gap-1.5 whitespace-nowrap">
+        🛑 降噪资讯网
+      </button>
+    </div>
+  </header>
+
+  <!-- MAIN CONTAINER -->
+  <main class="max-w-6xl mx-auto px-4 py-6 flex-1 w-full space-y-6">
+
+    <!-- 1. TAB: DASHBOARD -->
+    <section id="tab-dashboard" class="tab-panel space-y-6">
+      <div class="bg-gradient-to-r from-[#FF5E3A] via-[#FF2E93] to-[#7C3AED] p-6 sm:p-8 rounded-3xl neo-box-static text-white relative overflow-hidden">
+        <div class="relative z-10 space-y-3">
+          <div class="inline-flex items-center gap-1.5 bg-yellow-300 text-slate-900 text-xs font-black px-2.5 py-1 rounded-lg border border-slate-900">
+            ✨ 今日行动指令
+          </div>
+          <h2 id="heroHeadline" class="text-2xl sm:text-3xl font-black tracking-tight">
+            欢迎来到 EgoOS：所有数据仅存于你的本地设备！
+          </h2>
+          <p id="heroSubtext" class="text-white/90 text-xs sm:text-sm max-w-2xl font-medium leading-relaxed">
+            先去右上角「模型与隐私设置」填入任意 OpenAI 兼容 Key 或本地 Ollama 地址；也可以直接体验完整流程。
+          </p>
+          <div class="pt-2 flex flex-wrap items-center gap-3">
+            <button data-jump="skills" class="neo-btn bg-[#FFE600] text-slate-950 font-black text-xs sm:text-sm px-4 py-2.5 rounded-xl">
+              ⚡ 开始今日 3 分钟微技能
+            </button>
+            <button id="loadSampleBtn" class="neo-btn bg-white text-slate-950 font-black text-xs px-3.5 py-2.5 rounded-xl">
+              🎯 加载 7 天示例数据体验
+            </button>
+            <div class="flex items-center gap-1.5 bg-white/15 backdrop-blur px-3 py-1.5 rounded-xl border border-white/30 text-xs font-bold">
+              <span>此刻精力自评：</span>
+              <button data-energy="3" class="energy-btn px-2 py-1 rounded-lg bg-[#00F5A0] text-slate-900 font-black hover:scale-105 transition">⚡清醒</button>
+              <button data-energy="2" class="energy-btn px-2 py-1 rounded-lg bg-[#FFF066] text-slate-900 font-black hover:scale-105 transition">☁️有点懵</button>
+              <button data-energy="1" class="energy-btn px-2 py-1 rounded-lg bg-rose-200 text-slate-900 font-black hover:scale-105 transition">💤很困</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+        <!-- Daily Loop -->
+        <div class="bg-[#FFF9E6] p-5 rounded-3xl neo-box flex flex-col justify-between">
+          <div class="space-y-3">
+            <div class="flex items-center justify-between">
+              <h3 class="font-black text-base flex items-center gap-1.5">🎯 今日闭环</h3>
+              <span id="loopPercentBadge" class="text-xs bg-black text-white px-2 py-0.5 rounded-full font-bold">0%</span>
+            </div>
+            <div class="w-full bg-white border-2 border-slate-900 rounded-full h-3 overflow-hidden p-0.5">
+              <div id="loopProgressBar" class="bg-[#FF2E93] h-full rounded-full transition-all" style="width: 0%;"></div>
+            </div>
+            <div id="dailyLoopList" class="space-y-2 text-xs font-bold pt-1"></div>
+          </div>
+          <span class="text-[11px] text-slate-500 font-semibold pt-4">弹性连胜：每周允许 1 天休整不断档</span>
+        </div>
+
+        <!-- Cross Insights -->
+        <div class="bg-[#E6F9FF] p-5 rounded-3xl neo-box flex flex-col justify-between">
+          <div class="space-y-2.5">
+            <div class="inline-block bg-[#00D2FF] text-slate-900 text-xs font-black px-2 py-0.5 rounded-lg border border-slate-900">
+              🔮 跨维关联洞察
+            </div>
+            <h4 id="insightTitle" class="font-black text-base text-slate-900">数据积累中</h4>
+            <p id="insightSummary" class="text-xs text-slate-600 leading-relaxed font-medium"></p>
+          </div>
+          <div id="insightTip" class="mt-4 bg-white p-3 rounded-2xl border-2 border-slate-900 text-xs font-bold text-slate-800"></div>
+        </div>
+
+        <!-- News Noise Level -->
+        <div class="bg-[#F3E8FF] p-5 rounded-3xl neo-box flex flex-col justify-between">
+          <div class="space-y-2">
+            <div class="flex items-center justify-between">
+              <span class="bg-[#7C3AED] text-white text-xs font-black px-2 py-0.5 rounded-lg border border-slate-900">
+                🎛️ 降噪防暴食
+              </span>
+              <span id="noiseScoreBadge" class="font-black text-xs text-purple-900">已开启</span>
+            </div>
+            <div class="text-3xl font-black text-slate-900 pt-2"><span id="blockedCount">0</span> 条</div>
+            <div class="text-xs font-bold text-slate-600">低营养八卦与贩卖焦虑已被本地拦截</div>
+            <p class="text-[11px] text-slate-500 font-medium leading-relaxed">
+              支持自定义负向屏蔽词与文章粘贴提炼，高价值内容可一键转入 FSRS 记忆队列。
+            </p>
+          </div>
+          <button data-jump="news" class="neo-btn w-full mt-3 py-2 bg-white text-xs font-black rounded-xl">
+            管理负向屏蔽词与精读
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2. TAB: JOURNAL -->
+    <section id="tab-journal" class="tab-panel hidden space-y-6">
+      <div class="bg-white p-6 rounded-3xl neo-box-static space-y-4">
+        <div>
+          <h3 class="text-lg font-black flex items-center gap-2">
+            🛡️ 双轨脱敏反思仓
+            <span class="bg-[#00F5A0] text-slate-900 text-xs px-2 py-0.5 rounded-md border border-slate-900">先本地打码 · 再调用 AI</span>
+          </h3>
+          <p class="text-xs text-slate-500 font-medium mt-1">
+            输入后实时在本地将人名、机构、手机号、邮箱、金额替换为占位符，云端模型永远看不到真实敏感实体。
+          </p>
+        </div>
+
+        <div class="space-y-3">
+          <textarea id="journalInput" rows="4" class="w-full rounded-2xl border-2 border-slate-900 p-3.5 text-xs sm:text-sm font-medium focus:outline-none focus:ring-2 focus:ring-[#FF2E93]" placeholder="写下今天的真实复盘：如「今天在字节和李经理汇报方案被质疑，预算卡在 50万，有点焦虑...」"></textarea>
+
+          <div id="liveMaskBox" class="hidden bg-[#FFF4E5] border-2 border-slate-900 p-3 rounded-2xl text-xs space-y-1">
+            <div class="font-black text-amber-950">🔒 实时本地脱敏预览（仅以下内容会发给大模型）：</div>
+            <div id="liveMaskPreview" class="text-amber-900 font-mono font-bold break-all"></div>
+          </div>
+
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <div class="flex items-center gap-2">
+              <button data-prompt="今天做哪个决策时最容易产生确认偏误？" class="prompt-btn neo-btn text-xs bg-[#FFF066] px-3 py-1 rounded-xl font-bold">
+                🧠 查认知偏差
+              </button>
+              <button data-prompt="今天精力在哪个环节被情绪内耗消耗得最多？" class="prompt-btn neo-btn text-xs bg-[#E6F9FF] px-3 py-1 rounded-xl font-bold">
+                ⚡ 查内耗卡点
+              </button>
+            </div>
+            <button id="submitJournalBtn" class="neo-btn bg-[#FF2E93] text-white text-xs sm:text-sm font-black px-4 py-2 rounded-xl">
+              🚀 本地脱敏并激发苏格拉底追问
+            </button>
+          </div>
+        </div>
+
+        <div id="journalFeedbackBox" class="hidden bg-[#F5F3FF] border-2 border-slate-900 p-4 rounded-2xl space-y-2 text-xs">
+          <div class="flex items-center justify-between">
+            <span class="font-black text-purple-950 text-sm">🤖 苏格拉底认知反馈</span>
+            <button id="journalToCardBtn" class="neo-btn bg-[#FFE600] text-slate-900 px-2.5 py-1 rounded-lg text-[11px] font-black">
+              ✨ 转存为微技能卡片
+            </button>
+          </div>
+          <div id="socraticFeedback" class="text-slate-800 whitespace-pre-wrap leading-relaxed font-medium"></div>
+        </div>
+      </div>
+
+      <!-- Journal History -->
+      <div class="bg-white p-6 rounded-3xl neo-box-static space-y-3">
+        <h4 class="font-black text-sm">📚 本地反思档案（仅存于本机 IndexedDB）</h4>
+        <div id="journalHistory" class="space-y-3 text-xs"></div>
+      </div>
+    </section>
+
+    <!-- 3. TAB: SKILLS -->
+    <section id="tab-skills" class="tab-panel hidden space-y-6">
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+        <!-- Left: Tracks & Add Card -->
+        <div class="bg-white p-5 rounded-3xl neo-box-static space-y-4">
+          <div class="flex items-center justify-between">
+            <h3 class="font-black text-sm">FSRS 记忆调度队列</h3>
+            <span id="totalCardsCount" class="text-xs font-black bg-[#FFF066] px-2 py-0.5 rounded-lg border border-slate-900">0 张</span>
+          </div>
+          <div id="trackStats" class="space-y-2 text-xs"></div>
+
+          <div class="pt-2 border-t-2 border-dashed border-slate-200 space-y-2">
+            <div class="font-black text-xs">➕ 用任意笔记生成实战卡</div>
+            <textarea id="newCardSource" rows="2" class="w-full rounded-xl border-2 border-slate-900 p-2 text-xs" placeholder="粘贴一段你想记住的知识点或反思..."></textarea>
+            <button id="generateCardBtn" class="neo-btn w-full py-2 bg-[#00F5A0] text-slate-950 font-black text-xs rounded-xl">
+              ✨ AI 生成 3 分钟情境卡
+            </button>
+          </div>
+        </div>
+
+        <!-- Right: Active Quiz Card -->
+        <div class="md:col-span-2 bg-[#F0FDF4] p-6 rounded-3xl neo-box-static flex flex-col justify-between">
+          <div id="quizContainer" class="space-y-4"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4. TAB: HEALTH -->
+    <section id="tab-health" class="tab-panel hidden space-y-6">
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+        <div class="bg-white p-6 rounded-3xl neo-box-static space-y-4">
+          <div>
+            <h3 class="font-black text-base">🥑 饮食与精力感知</h3>
+            <p class="text-xs text-slate-500 font-medium mt-0.5">自然语言描述或拍照，VLM 估算营养区间与脑雾风险。</p>
+          </div>
+          <div class="space-y-3">
+            <div>
+              <label class="text-xs font-bold block mb-1">自然语言记餐</label>
+              <textarea id="dietInput" rows="3" class="w-full rounded-2xl border-2 border-slate-900 p-3 text-xs font-medium" placeholder="例如：中午吃了一碗牛肉拉面，加了卤蛋和一碟凉拌菠菜..."></textarea>
+            </div>
+            <div>
+              <label class="text-xs font-bold block mb-1">或 食物拍照上传（自动压缩）</label>
+              <input type="file" id="mealImage" accept="image/*" class="w-full text-xs text-slate-600 file:mr-2 file:py-1.5 file:px-3 file:rounded-xl file:border-2 file:border-slate-900 file:text-xs file:font-black file:bg-[#00F5A0] cursor-pointer">
+              <img id="mealPreviewImg" class="hidden mt-2 w-full max-h-36 object-cover rounded-2xl border-2 border-slate-900" alt="餐食预览">
+            </div>
+            <button id="analyzeMealBtn" class="neo-btn w-full py-2.5 bg-[#00F5A0] text-slate-950 font-black text-xs rounded-xl">
+              🥗 测算脑雾负荷与营养区间
+            </button>
+          </div>
+        </div>
+
+        <div class="md:col-span-2 bg-white p-6 rounded-3xl neo-box-static space-y-4">
+          <div class="flex items-center justify-between">
+            <h4 class="font-black text-sm text-slate-900">最近一次餐食精力预测</h4>
+            <span id="foodStatusTag" class="text-xs bg-[#FFF066] border border-slate-900 px-2.5 py-0.5 rounded-full font-black">等待记录</span>
+          </div>
+          <div class="grid grid-cols-3 gap-3 text-center">
+            <div class="bg-[#FFF9E6] p-3 rounded-2xl border-2 border-slate-900">
+              <span class="text-[11px] text-slate-500 font-bold block">碳水估算</span>
+              <span id="carbVal" class="text-lg font-black text-slate-900">--</span>
+            </div>
+            <div class="bg-[#E6F9FF] p-3 rounded-2xl border-2 border-slate-900">
+              <span class="text-[11px] text-slate-500 font-bold block">蛋白质估算</span>
+              <span id="proteinVal" class="text-lg font-black text-[#00A86B]">--</span>
+            </div>
+            <div class="bg-[#F3E8FF] p-3 rounded-2xl border-2 border-slate-900">
+              <span class="text-[11px] text-slate-500 font-bold block">预估 GI</span>
+              <span id="giVal" class="text-lg font-black text-[#7C3AED]">--</span>
+            </div>
+          </div>
+          <div class="bg-[#F8FAFC] p-4 rounded-2xl border-2 border-slate-900 text-xs space-y-1">
+            <div class="font-black text-slate-900">💡 认知节律建议：</div>
+            <p id="healthAdvice" class="text-slate-600 leading-relaxed">记录一顿餐食后，这里将展示升糖波动预警与下午工作建议。</p>
+          </div>
+          <div class="pt-2 border-t-2 border-dashed border-slate-200">
+            <h5 class="font-black text-xs mb-2">饮食记录历史</h5>
+            <div id="mealHistory" class="space-y-2 text-xs max-h-48 overflow-y-auto"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 5. TAB: NEWS -->
+    <section id="tab-news" class="tab-panel hidden space-y-6">
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+        <div class="space-y-4">
+          <div class="bg-white p-5 rounded-3xl neo-box-static space-y-3">
+            <h3 class="font-black text-sm">🛑 负向语义屏蔽池</h3>
+            <div class="flex flex-wrap gap-1.5" id="filterTags"></div>
+            <div class="flex gap-2">
+              <input type="text" id="newTagInput" class="flex-1 rounded-xl border-2 border-slate-900 px-3 py-1.5 text-xs font-bold" placeholder="输入屏蔽词...">
+              <button id="addTagBtn" class="neo-btn px-3 py-1.5 bg-[#0F172A] text-white rounded-xl text-xs font-black">添加</button>
+            </div>
+          </div>
+
+          <div class="bg-white p-5 rounded-3xl neo-box-static space-y-3">
+            <h3 class="font-black text-sm">📥 粘贴文章/资讯去噪提炼</h3>
+            <textarea id="customArticleInput" rows="4" class="w-full rounded-xl border-2 border-slate-900 p-2.5 text-xs" placeholder="把长文章、公众号文本或新闻正文粘贴到这里，AI 自动过滤废话并提炼 30 秒干货..."></textarea>
+            <button id="filterArticleBtn" class="neo-btn w-full py-2 bg-[#7C3AED] text-white rounded-xl text-xs font-black">
+              🔍 语义降噪并提炼卡片
+            </button>
+            <div id="articleFilterMsg" class="hidden text-xs font-bold p-2.5 rounded-xl border-2 border-slate-900"></div>
+          </div>
+        </div>
+
+        <div class="md:col-span-2 space-y-4">
+          <div class="flex items-center justify-between">
+            <h4 class="font-black text-sm">今日极简信噪简报</h4>
+            <span id="blockedSummaryBadge" class="text-xs font-bold bg-[#00F5A0] border border-slate-900 px-2 py-0.5 rounded-md"></span>
+          </div>
+          <div id="newsFeedList" class="space-y-4"></div>
+          <details id="blockedNewsDetails" class="bg-slate-100 border-2 border-slate-900 rounded-2xl p-4 text-xs">
+            <summary class="font-black cursor-pointer text-slate-700">👁️ 查看已被拦截的噪音内容与原因</summary>
+            <div id="blockedNewsList" class="mt-3 space-y-2"></div>
+          </details>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- SETTINGS MODAL -->
+  <div id="settingsModal" class="hidden fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+    <div class="bg-white w-full max-w-lg rounded-3xl neo-box-static p-6 space-y-4 max-h-[90vh] overflow-y-auto">
+      <div class="flex items-center justify-between border-b-2 border-slate-900 pb-3">
+        <h3 class="text-lg font-black">⚙️ 模型接口与隐私词典设置</h3>
+        <button id="closeSettingsBtn" class="neo-btn bg-slate-100 px-2.5 py-1 rounded-lg text-xs font-black">✕ 关闭</button>
+      </div>
+
+      <div class="space-y-3 text-xs">
+        <div>
+          <label class="font-black block mb-1.5">⚡ 一键填入常用模型预设</label>
+          <div class="flex flex-wrap gap-1.5">
+            <button type="button" data-preset="deepseek" class="preset-btn neo-btn bg-[#E6F9FF] px-2.5 py-1 rounded-lg font-black">DeepSeek</button>
+            <button type="button" data-preset="openai" class="preset-btn neo-btn bg-[#F0FDF4] px-2.5 py-1 rounded-lg font-black">OpenAI</button>
+            <button type="button" data-preset="siliconflow" class="preset-btn neo-btn bg-[#F3E8FF] px-2.5 py-1 rounded-lg font-black">硅基流动</button>
+            <button type="button" data-preset="ollama" class="preset-btn neo-btn bg-[#FFF9E6] px-2.5 py-1 rounded-lg font-black">本地 Ollama</button>
+          </div>
+        </div>
+        <div>
+          <label class="font-black block mb-1">API Base URL（兼容 OpenAI / DeepSeek / Ollama）</label>
+          <input id="cfgApiBase" type="text" class="w-full rounded-xl border-2 border-slate-900 px-3 py-2 font-mono" placeholder="https://api.deepseek.com/v1 或 http://localhost:11434/v1">
+        </div>
+        <div>
+          <label class="font-black block mb-1">API Key（仅保存在本地 IndexedDB，绝不上传其他服务器）</label>
+          <input id="cfgApiKey" type="password" class="w-full rounded-xl border-2 border-slate-900 px-3 py-2 font-mono" placeholder="sk-...">
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="font-black block mb-1">文本模型 (Chat)</label>
+            <input id="cfgChatModel" type="text" class="w-full rounded-xl border-2 border-slate-900 px-3 py-2 font-mono" placeholder="deepseek-chat">
+          </div>
+          <div>
+            <label class="font-black block mb-1">视觉模型 (VLM 识图)</label>
+            <input id="cfgVisionModel" type="text" class="w-full rounded-xl border-2 border-slate-900 px-3 py-2 font-mono" placeholder="gpt-4o-mini">
+          </div>
+        </div>
+        <div>
+          <label class="font-black block mb-1">自定义敏感人名（逗号分隔，本地自动打码）</label>
+          <input id="cfgPersons" type="text" class="w-full rounded-xl border-2 border-slate-900 px-3 py-2" placeholder="例如：张三, 李四, 老王">
+        </div>
+        <div>
+          <label class="font-black block mb-1">自定义敏感机构/项目名（逗号分隔）</label>
+          <input id="cfgOrgs" type="text" class="w-full rounded-xl border-2 border-slate-900 px-3 py-2" placeholder="例如：某项目组, XX研究院">
+        </div>
+      </div>
+
+      <div class="flex flex-wrap gap-2 pt-2 border-t-2 border-slate-200">
+        <button id="saveSettingsBtn" class="neo-btn flex-1 bg-[#FFE600] text-slate-950 font-black py-2.5 rounded-xl text-xs">
+          💾 保存设置
+        </button>
+        <button id="testConnBtn" class="neo-btn bg-[#00F5A0] text-slate-950 font-black px-3 py-2.5 rounded-xl text-xs">
+          🔌 测试连接
+        </button>
+        <button id="exportDataBtn" class="neo-btn bg-[#E6F9FF] text-slate-900 font-black px-3 py-2.5 rounded-xl text-xs">
+          📤 导出备份
+        </button>
+        <label class="neo-btn bg-[#F0FDF4] text-slate-900 font-black px-3 py-2.5 rounded-xl text-xs cursor-pointer">
+          📥 导入恢复
+          <input id="importDataInput" type="file" accept=".json" class="hidden">
+        </label>
+        <button id="resetDataBtn" class="neo-btn bg-rose-200 text-rose-950 font-black px-3 py-2.5 rounded-xl text-xs">
+          🗑️ 清空数据
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- TOAST CONTAINER -->
+  <div id="toastContainer" class="fixed bottom-5 right-5 z-50 space-y-2 max-w-xs w-full pointer-events-none"></div>
+
+  <script type="module" src="./src/app.js"></script>
+</body>
+</html>
